@@ -9,6 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 app.Map("/health", branch =>
     branch.Run(async context =>
         await context.Response.WriteAsJsonAsync(new { status = "ok" })));
+        app.UseMiddleware<MaintenanceMiddleware>();
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
