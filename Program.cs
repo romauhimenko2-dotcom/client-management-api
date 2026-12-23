@@ -13,6 +13,7 @@ builder.Services.AddHttpLogging(options =>
                             HttpLoggingFields.ResponseStatusCode |
                             HttpLoggingFields.Duration;
 });
+
 var builder = WebApplication.CreateBuilder(args);
 app.Map("/health", branch =>
     branch.Run(async context =>
@@ -20,7 +21,7 @@ app.Map("/health", branch =>
         app.UseMiddleware<MaintenanceMiddleware>();
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
-
+app.UseHttpLogging();
 // Register AppDbContext with the connection string from appsettings.json
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -35,9 +36,12 @@ builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+});
 var app = builder.Build();
-
+app.UseResponseCompression();
 //app.UseHttpLogging();
 if (app.Environment.IsDevelopment())
 {
