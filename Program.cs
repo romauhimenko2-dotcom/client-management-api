@@ -6,7 +6,9 @@ using Scalar.AspNetCore;
 using ProductManagement.API.ErrorHandling;
 
 var builder = WebApplication.CreateBuilder(args);
-
+app.Map("/health", branch =>
+    branch.Run(async context =>
+        await context.Response.WriteAsJsonAsync(new { status = "ok" })));
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
@@ -27,8 +29,7 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 var app = builder.Build();
 
-app.UseExceptionHandler();
-
+//app.UseHttpLogging();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -46,9 +47,21 @@ app.Use(async (context, next) =>
     await next();
 });
 
+app.Use(async (context, next) =>
+{
+    if (context.Request.Headers["X-Fail"] == "true")
+        throw new InvalidOperationException("Boom from middleware");
 
+    await next();
+});
+
+app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 app.UseAuthorization();
+
+app.Run(async context =>
+    await context.Response.WriteAsync("run!"));
+
 app.MapControllers();
 app.Run();
