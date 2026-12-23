@@ -4,7 +4,15 @@ using ProductManagement.API.Services;
 using FluentValidation;
 using Scalar.AspNetCore;
 using ProductManagement.API.ErrorHandling;
+using Microsoft.AspNetCore.HttpLogging;
 
+builder.Services.AddHttpLogging(options =>
+{
+    options.LoggingFields = HttpLoggingFields.RequestMethod |
+                            HttpLoggingFields.RequestPath |
+                            HttpLoggingFields.ResponseStatusCode |
+                            HttpLoggingFields.Duration;
+});
 var builder = WebApplication.CreateBuilder(args);
 app.Map("/health", branch =>
     branch.Run(async context =>
